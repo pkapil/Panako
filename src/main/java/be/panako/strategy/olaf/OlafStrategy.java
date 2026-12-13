@@ -87,6 +87,15 @@ public class OlafStrategy extends Strategy {
 		return new OlafStrategy(new OlafStorageMemory());
 	}
 
+	/**
+	 * Create a strategy bound to the given storage, without touching the user's cache.
+	 * @param storage the storage to store and query fingerprints in
+	 * @return a strategy using that storage
+	 */
+	public static OlafStrategy withStorage(OlafStorage storage) {
+		return new OlafStrategy(storage);
+	}
+
 	private synchronized OlafStorage getStorage(){
 		if (db ==null){
 			OlafStorage db;
