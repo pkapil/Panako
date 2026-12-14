@@ -66,13 +66,7 @@ public class Config {
 	/** Read settings or create the defaults. */
 	public Config(){
 		preferenceStore = Preferences.userNodeForPackage(Config.class);
-		try {
-			File location = new File(Config.class.getProtectionDomain().getCodeSource().getLocation().toURI());
-			File defaults = new File(location.getParentFile(), "config.properties");
-			configrationFileName = System.getProperty("panako.config", defaults.getAbsolutePath());
-		} catch (URISyntaxException e) {
-			throw new IllegalStateException("Invalid Panako code location", e);
-		}
+		configrationFileName = System.getProperty("panako.config", defaultConfigurationFile());
 
 		configrationStore = new HashMap<Key, String>();
 		if(!FileUtils.exists(configrationFileName)){
@@ -81,6 +75,19 @@ public class Config {
 		readConfigration();
 	}
 	
+	/**
+	 * config.properties beside the jar; when the code does not come from a plain file (for example a jar nested in
+	 * a Spring Boot jar), the working directory instead.
+	 */
+	private static String defaultConfigurationFile() {
+		try {
+			File location = new File(Config.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+			return new File(location.getParentFile(), "config.properties").getAbsolutePath();
+		} catch (URISyntaxException | IllegalArgumentException e) {
+			return new File("config.properties").getAbsolutePath();
+		}
+	}
+
 	/**
 	 * Read configuration from properties file on disk.
 	 */
